@@ -4,11 +4,9 @@ Checkout, stock, and store reports in one place.
 
 Kasirin is a point of sale web app for a small shop or cafe. It handles checkout with split payment, product and stock management, transaction history, and sales reports. The interface is in English and prices are in Rupiah.
 
-![Kasirin dashboard](docs/screenshots/dashboard.png)
-
-| Checkout | Login |
+| Dashboard | Checkout |
 | --- | --- |
-| ![Checkout](docs/screenshots/checkout.png) | ![Login](docs/screenshots/login.png) |
+| ![Kasirin dashboard](docs/screenshots/dashboard.png) | ![Checkout](docs/screenshots/checkout.png) |
 
 | Products | Transactions |
 | --- | --- |
@@ -18,9 +16,9 @@ Kasirin is a point of sale web app for a small shop or cafe. It handles checkout
 | --- | --- |
 | ![Reports](docs/screenshots/reports.png) | ![Settings](docs/screenshots/settings.png) |
 
-Dark mode:
-
-![Dashboard in dark mode](docs/screenshots/dashboard-dark.png)
+| Login | Dark mode |
+| --- | --- |
+| ![Login](docs/screenshots/login.png) | ![Dashboard in dark mode](docs/screenshots/dashboard-dark.png) |
 
 ## Features
 
