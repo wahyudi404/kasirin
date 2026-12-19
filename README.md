@@ -28,8 +28,7 @@ sales reports computed from real data.
   admin creates and deletes cashier accounts, and cashiers only
   ever see their own transactions. Permissions are enforced on
   the server.
-- **Dark mode** — light and dark themes, remembered on your device,
-  with a responsive layout and mobile bottom navigation.
+- **Dark mode** — light and dark themes, remembered on your device.
 
 ## Screenshots
 
