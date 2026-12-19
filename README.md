@@ -18,11 +18,9 @@ Kasirin is a point of sale web app for a small shop or cafe. It handles checkout
 | --- | --- |
 | ![Reports](docs/screenshots/reports.png) | ![Settings](docs/screenshots/settings.png) |
 
-Dark mode and the mobile layout:
+Dark mode:
 
-| Dark mode | Mobile |
-| --- | --- |
-| ![Dashboard in dark mode](docs/screenshots/dashboard-dark.png) | ![Dashboard on mobile](docs/screenshots/dashboard-mobile.png) |
+![Dashboard in dark mode](docs/screenshots/dashboard-dark.png)
 
 ## Features
 
