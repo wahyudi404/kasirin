@@ -9,13 +9,13 @@ return new class extends Migration {
    $t->string('role')->default('cashier');
   });
   // email not used: make nullable via recreate not needed for sqlite fresh installs handled in users migration edit
-  Schema::create('categories', function (Blueprint $t) { $t->id(); $t->string('name'); $t->boolean('is_sample')->default(false); $t->timestamps(); });
+  Schema::create('categories', function (Blueprint $t) { $t->id(); $t->string('name'); $t->timestamps(); });
   Schema::create('products', function (Blueprint $t) {
    $t->id(); $t->foreignId('category_id')->nullable()->constrained()->nullOnDelete();
    $t->string('name'); $t->string('barcode')->nullable()->unique();
    $t->unsignedBigInteger('cost_price')->default(0); $t->unsignedBigInteger('sell_price')->default(0);
    $t->integer('stock')->default(0); $t->integer('min_stock')->default(0);
-   $t->boolean('active')->default(true); $t->boolean('is_sample')->default(false); $t->timestamps();
+   $t->boolean('active')->default(true); $t->timestamps();
   });
   Schema::create('transactions', function (Blueprint $t) {
    $t->id(); $t->string('code')->unique(); $t->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
@@ -24,7 +24,7 @@ return new class extends Migration {
    $t->unsignedBigInteger('tax')->default(0); $t->unsignedBigInteger('total')->default(0);
    $t->unsignedBigInteger('cost_total')->default(0); $t->unsignedBigInteger('paid')->default(0);
    $t->unsignedBigInteger('change_amount')->default(0);
-   $t->string('status')->default('completed'); $t->boolean('is_sample')->default(false); $t->timestamps();
+   $t->string('status')->default('completed'); $t->timestamps();
   });
   Schema::create('transaction_items', function (Blueprint $t) {
    $t->id(); $t->foreignId('transaction_id')->constrained()->cascadeOnDelete();

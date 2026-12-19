@@ -95,14 +95,6 @@ function Dashboard({ props, toast }) {
         <h1 className="page-title">Welcome to {props.settings.storeName}</h1>
         <p className="subtitle">Today {d.today.transactions} transactions · revenue <strong className="tabular" style={{ color: 'var(--text)' }}>{rp(d.today.revenue)}</strong></p>
       </div>
-      {props.settings.samplePresent && (
-        <div className="sample-banner">
-          <span className="sample-chip">SAMPLE</span>
-          <span style={{ fontWeight: 600 }}>This dashboard uses sample data so it is alive right away.</span>
-          {isAdmin && <button className="link-btn" style={{ fontSize: 14, textDecoration: 'underline' }}
-            onClick={() => router.visit('/settings')}>Delete sample data in Settings</button>}
-        </div>
-      )}
       <div className="dash-grid">
         <div className="stack">
           <div className="stat-grid">
@@ -543,7 +535,7 @@ function Products({ props, toast }) {
             <tbody>
               {props.products.map((p) => (
                 <tr key={p.id}>
-                  <td><strong>{p.name}</strong>{p.isSample && <span className="sample-chip" style={{ marginLeft: 6 }}>SAMPLE</span>}
+                  <td><strong>{p.name}</strong>
                     <div className="tabular" style={{ fontSize: 12, color: 'var(--dim)' }}>{p.barcode || '-'}</div></td>
                   <td>{p.categoryName || '-'}</td>
                   <td className="tabular">{rp(p.costPrice)}</td>
@@ -844,15 +836,6 @@ function SettingsPage({ props, toast }) {
               <button className="btn-primary" disabled={pw.processing}>Change password</button></div>
           </form>
         </div>
-        {isAdmin && props.settings.samplePresent && (
-          <div className="card">
-            <h2>Sample Data</h2>
-            <p className="card-sub">Sample products and transactions are marked SAMPLE. Delete them when you start with real data.</p>
-            <button className="btn-danger" style={{ marginTop: 16 }}
-              onClick={() => window.confirm('Delete all sample data? Real data stays.') &&
-                router.delete('/sample-data', { preserveScroll: true })}>Delete sample data</button>
-          </div>
-        )}
       </div>
     </>
   );

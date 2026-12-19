@@ -19,7 +19,6 @@ class PosController extends Controller
         return [
             'storeName' => Setting::get('store_name', 'Kasirin'),
             'taxPercent' => (float) Setting::get('tax_percent', 10),
-            'samplePresent' => Product::where('is_sample', true)->exists() || Transaction::where('is_sample', true)->exists(),
         ];
     }
 
@@ -27,7 +26,7 @@ class PosController extends Controller
     {
         return ['id'=>$p->id,'name'=>$p->name,'barcode'=>$p->barcode,'categoryId'=>$p->category_id,
             'categoryName'=>$p->category?->name,'costPrice'=>(int)$p->cost_price,'sellPrice'=>(int)$p->sell_price,
-            'stock'=>(int)$p->stock,'minStock'=>(int)$p->min_stock,'active'=>(bool)$p->active,'isSample'=>(bool)$p->is_sample];
+            'stock'=>(int)$p->stock,'minStock'=>(int)$p->min_stock,'active'=>(bool)$p->active];
     }
 
     private function base(Request $request): array
@@ -36,7 +35,7 @@ class PosController extends Controller
         return [
             'user' => ['id'=>$user->id,'name'=>$user->name,'username'=>$user->username,'role'=>$user->role],
             'settings' => $this->settings(),
-            'categories' => Category::orderBy('name')->get()->map(fn($c)=>['id'=>$c->id,'name'=>$c->name,'isSample'=>(bool)$c->is_sample])->all(),
+            'categories' => Category::orderBy('name')->get()->map(fn($c)=>['id'=>$c->id,'name'=>$c->name])->all(),
             'lowStock' => Product::where('active',true)->whereColumn('stock','<=','min_stock')->orderBy('stock')->limit(20)
                 ->get()->map(fn($p)=>['id'=>$p->id,'name'=>$p->name,'stock'=>(int)$p->stock,'minStock'=>(int)$p->min_stock])->all(),
             'flash' => ['success'=>session('success'),'receipt'=>session('receipt')],
@@ -339,15 +338,5 @@ class PosController extends Controller
         abort_unless(Hash::check($d['current_password'],$request->user()->password),422,'Current password is wrong.');
         $request->user()->update(['password'=>Hash::make($d['password'])]);
         return back()->with('success','Password changed.');
-    }
-    public function deleteSampleData(Request $request)
-    {
-        abort_unless($request->user()->isAdmin(),403);
-        DB::transaction(function(){
-            Transaction::where('is_sample',true)->delete();
-            Product::where('is_sample',true)->delete();
-            Category::where('is_sample',true)->whereDoesntHave('products')->delete();
-        });
-        return back()->with('success','Sample data deleted.');
     }
 }

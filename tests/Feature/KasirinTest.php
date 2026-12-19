@@ -78,7 +78,6 @@ class KasirinTest extends TestCase
   $this->actingAs($this->cashier)->get('/reports/export')->assertForbidden();
   $this->actingAs($this->cashier)->put('/settings',['store_name'=>'X','tax_percent'=>5])->assertForbidden();
   $this->actingAs($this->cashier)->post('/accounts',['name'=>'X','username'=>'x','password'=>'secret'])->assertForbidden();
-  $this->actingAs($this->cashier)->delete('/sample-data')->assertForbidden();
   $this->actingAs($this->admin)->get('/reports')->assertOk();
  }
  public function test_product_crud_and_pagination(): void {
@@ -107,10 +106,16 @@ class KasirinTest extends TestCase
   $csv=$this->actingAs($this->admin)->get('/transactions/export')->streamedContent();
   $this->assertSame(26,count(array_filter(explode("\n",trim($csv)))));
  }
- public function test_sample_data_delete_keeps_real_data(): void {
-  Product::create(['name'=>'Sample','cost_price'=>1,'sell_price'=>2,'stock'=>1,'min_stock'=>0,'active'=>true,'is_sample'=>true]);
-  $this->actingAs($this->admin)->delete('/sample-data')->assertRedirect();
-  $this->assertNull(Product::where('name','Sample')->first());
-  $this->assertNotNull(Product::find($this->product->id));
+ public function test_seeder_creates_clean_install_without_sample_data(): void {
+  Transaction::query()->delete(); Product::query()->delete(); Category::query()->delete();
+  User::query()->delete(); Setting::query()->delete();
+  $this->seed();
+  $admin=User::where('username','admin')->first();
+  $this->assertNotNull($admin);
+  $this->assertTrue(Hash::check('admin',$admin->password));
+  $this->assertSame(0,Product::count());
+  $this->assertSame(0,Category::count());
+  $this->assertSame(0,Transaction::count());
+  $this->assertSame('Kasirin',Setting::get('store_name'));
  }
 }

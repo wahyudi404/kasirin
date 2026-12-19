@@ -30,5 +30,4 @@ Route::middleware('auth')->group(function(){
  Route::post('/accounts',[PosController::class,'storeAccount']);
  Route::delete('/accounts/{user}',[PosController::class,'destroyAccount']);
  Route::put('/password',[PosController::class,'changePassword']);
- Route::delete('/sample-data',[PosController::class,'deleteSampleData']);
 });

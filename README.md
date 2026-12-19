@@ -33,7 +33,7 @@ Dark mode and the mobile layout:
 - Reports for the admin: revenue, cost, profit, chart, best-selling products, payment method breakdown, CSV export, and print
 - Username and password login. The admin creates and deletes cashier accounts; each account changes its own password in Settings. Cashiers only see their own transactions, and permissions are enforced on the server
 - Dark mode, responsive layout with a mobile bottom navigation
-- Sample cafe data on first install, clearly marked SAMPLE, deletable from Settings
+- Clean install with no sample data: add your own categories and products to get started
 
 ## Built with
 
@@ -78,9 +78,9 @@ php artisan kasirin:reset-admin-password
 
 You will be asked for the new password. You can also pass it directly: `php artisan kasirin:reset-admin-password your-new-password`.
 
-## Sample data
+## Starting from empty
 
-The seeder creates the admin account, store settings, and sample cafe products and transactions so the dashboard is alive right away. Sample records are marked SAMPLE. Delete them from Settings when you start entering real data.
+A fresh install starts with empty data: only the admin account and store settings are created. Add your categories and products first, then start selling from Checkout.
 
 ## Tests
 

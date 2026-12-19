@@ -45,7 +45,7 @@ export default function Login({ storeName, errors }) {
             <div>
               <label className="field" htmlFor="username">Username</label>
               <input id="username" className="input" autoComplete="username" value={form.data.username}
-                onChange={(e)=>form.setData('username',e.target.value)} placeholder="admin" />
+                onChange={(e)=>form.setData('username',e.target.value)} placeholder="Your username" />
             </div>
             <div>
               <label className="field" htmlFor="password">Password</label>
@@ -80,11 +80,6 @@ export default function Login({ storeName, errors }) {
               <path d="M0,90 C60,70 90,40 140,55 C190,70 220,30 280,42 C330,52 360,25 400,32 L400,120 L0,120 Z" fill="url(#lg)" />
               <path d="M0,90 C60,70 90,40 140,55 C190,70 220,30 280,42 C330,52 360,25 400,32" fill="none" stroke="#4d7a0e" strokeWidth="2.5" strokeDasharray="6 4" strokeLinecap="round" />
             </svg>
-            <div style={{display:'flex',gap:8,marginTop:8}}>
-              <span className="count-pill" style={{background:'var(--accent)',color:'var(--on-accent)'}}>QRIS</span>
-              <span className="count-pill" style={{background:'var(--yellow)',color:'#16220f'}}>Cash</span>
-              <span className="count-pill">Debit</span>
-            </div>
           </div>
         </div>
       </div>
