@@ -1,6 +1,6 @@
 # Kasirin
 
-Point of sale for small shops and cafes: fast checkout with split
+Point of sale for shops and cafes: fast checkout with split
 payments, product and stock management, transaction history, and
 sales reports computed from real data.
 
