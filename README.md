@@ -37,40 +37,15 @@ and prices are in Rupiah.
 
 ## Screenshots
 
-<table>
-  <tr>
-    <th width="50%">Dashboard</th>
-    <th width="50%">Checkout</th>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/dashboard.png" alt="Kasirin dashboard" width="100%"></td>
-    <td><img src="docs/screenshots/checkout.png" alt="Kasirin checkout with cart and split payment" width="100%"></td>
-  </tr>
-  <tr>
-    <th width="50%">Products</th>
-    <th width="50%">Transactions</th>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/products.png" alt="Kasirin product list" width="100%"></td>
-    <td><img src="docs/screenshots/transactions.png" alt="Kasirin transaction history" width="100%"></td>
-  </tr>
-  <tr>
-    <th width="50%">Reports</th>
-    <th width="50%">Settings</th>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/reports.png" alt="Kasirin sales reports" width="100%"></td>
-    <td><img src="docs/screenshots/settings.png" alt="Kasirin store and account settings" width="100%"></td>
-  </tr>
-  <tr>
-    <th width="50%">Sign in</th>
-    <th width="50%">Dark mode</th>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/login.png" alt="Kasirin sign-in screen" width="100%"></td>
-    <td><img src="docs/screenshots/dashboard-dark.png" alt="Kasirin dashboard in dark mode" width="100%"></td>
-  </tr>
-</table>
+| Dashboard | Checkout |
+| --- | --- |
+| ![Kasirin dashboard](docs/screenshots/dashboard.png) | ![Kasirin checkout with cart and split payment](docs/screenshots/checkout.png) |
+| **Products** | **Transactions** |
+| ![Kasirin product list](docs/screenshots/products.png) | ![Kasirin transaction history](docs/screenshots/transactions.png) |
+| **Reports** | **Settings** |
+| ![Kasirin sales reports](docs/screenshots/reports.png) | ![Kasirin store and account settings](docs/screenshots/settings.png) |
+| **Sign in** | **Dark mode** |
+| ![Kasirin sign-in screen](docs/screenshots/login.png) | ![Kasirin dashboard in dark mode](docs/screenshots/dashboard-dark.png) |
 
 ## Tech stack
 
