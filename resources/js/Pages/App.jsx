@@ -4,11 +4,17 @@ import {
   ArrowDownRight, ArrowUpRight, BarChart3, Bell, Boxes, ChevronRight, CircleHelp, Clock3,
   Home, LayoutGrid, LogOut, Moon, Package, ReceiptText, Search, Settings, ShieldCheck,
   ShoppingCart, Sun, TriangleAlert, UserRound, Wallet, X, Plus, Minus, Trash2, Printer,
-  Download, Pencil, ScanBarcode,
+  Download, Pencil, ScanBarcode, Banknote, QrCode, CreditCard, Landmark, Calculator,
 } from 'lucide-react';
 import { Logo, rp, useTheme } from './Login.jsx';
 
 const methodLabel = { qris: 'QRIS', cash: 'Cash', debit: 'Debit', transfer: 'Transfer' };
+const checkoutMethods = [
+  { key: 'cash', icon: Banknote },
+  { key: 'qris', icon: QrCode },
+  { key: 'debit', icon: CreditCard },
+  { key: 'transfer', icon: Landmark },
+];
 const methodStripe = { qris: 'stripe-lime', cash: 'stripe-yellow', debit: 'stripe-orange', transfer: 'stripe-grey' };
 const methodChip = {
   qris: { background: 'var(--accent)', color: 'var(--on-accent)' },
@@ -237,7 +243,7 @@ function Checkout({ props, toast }) {
   const [barcode, setBarcode] = useState('');
   const [cart, setCart] = useState([]);
   const [discount, setDiscount] = useState(0);
-  const [discountMode, setDiscountMode] = useState('rp');
+  const [discountMode, setDiscountMode] = useState('percent');
   const [methods, setMethods] = useState(['qris']);
   const [pays, setPays] = useState({ cash: '', qris: '', debit: '', transfer: '' });
   const [receipt, setReceipt] = useState(props.flash?.receipt || null);
@@ -365,64 +371,99 @@ function Checkout({ props, toast }) {
             <div className="list-row" key={i.id}>
               <span style={{ minWidth: 0 }}>
                 <span style={{ display: 'block', fontWeight: 700, fontSize: 14 }}>{i.name}</span>
-                <span className="tabular" style={{ fontSize: 12, color: 'var(--dim)' }}>{rp(i.sellPrice)} each</span>
+                <span className="tabular" style={{ fontSize: 12, color: 'var(--dim)' }}>{rp(i.sellPrice)} · stock {i.stock}</span>
               </span>
               <span style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-                <button className="icon-circle" style={{ width: 32, height: 32 }} aria-label="Decrease quantity"
+                <button className="icon-circle" style={{ width: 36, height: 36, border: 0, background: 'var(--surface-soft)' }} aria-label="Decrease quantity"
                   onClick={() => setCart(cart.map((x) => x.id === i.id ? { ...x, qty: x.qty - 1 } : x).filter((x) => x.qty > 0))}><Minus size={14} /></button>
                 <strong className="tabular" style={{ minWidth: 20, textAlign: 'center' }}>{i.qty}</strong>
-                <button className="icon-circle" style={{ width: 32, height: 32 }} aria-label="Increase quantity" onClick={() => add(i)}><Plus size={14} /></button>
+                <button className="icon-circle" style={{ width: 36, height: 36, border: 0, background: 'var(--accent)', color: 'var(--on-accent)' }} aria-label="Increase quantity" onClick={() => add(i)}><Plus size={16} /></button>
                 <strong className="tabular" style={{ minWidth: 76, textAlign: 'right' }}>{rp(i.sellPrice * i.qty)}</strong>
-                <button className="icon-circle" style={{ width: 32, height: 32, color: 'var(--red)' }} aria-label="Remove item"
+                <button className="icon-circle" style={{ width: 32, height: 36, border: 0, background: 'transparent', color: 'var(--red)' }} aria-label="Remove item"
                   onClick={() => setCart(cart.filter((x) => x.id !== i.id))}><Trash2 size={14} /></button>
               </span>
             </div>
           ))}
-          <div style={{ display: 'grid', gap: 10, marginTop: 16 }}>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <label className="field" htmlFor="discount">Discount</label>
-                <span style={{ display: 'flex', gap: 6 }}>
-                  <button className={`chip ${discountMode === 'percent' ? 'active' : ''}`} style={{ padding: '2px 12px' }}
-                    onClick={() => { setDiscountMode('percent'); setDiscount(0); }}>%</button>
-                  <button className={`chip ${discountMode === 'rp' ? 'active' : ''}`} style={{ padding: '2px 12px' }}
-                    onClick={() => { setDiscountMode('rp'); setDiscount(0); }}>Rp</button>
-                </span>
-              </div>
-              <input id="discount" className="input tabular" type="number" min="0" value={discount}
-                max={discountMode === 'percent' ? 100 : undefined}
-                onChange={(e) => setDiscount(e.target.value)} />
-            </div>
+          <div style={{ display: 'grid', gap: 12, marginTop: 16 }}>
             <div className="receipt">
-              <div className="receipt-row"><span>Subtotal</span><span>{rp(subtotal)}</span></div>
-              <div className="receipt-row"><span>Discount</span><span>-{rp(disc)}</span></div>
-              <div className="receipt-row"><span>Tax ({props.settings.taxPercent}%)</span><span>{rp(tax)}</span></div>
-              <div className="receipt-row" style={{ fontWeight: 800, fontSize: 18 }}><span>Total</span><span>{rp(total)}</span></div>
+              <div className="receipt-row" style={{ padding: '6px 0' }}>
+                <span style={{ color: 'var(--dim)' }}>Subtotal</span>
+                <strong>{rp(subtotal)}</strong>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 0' }}>
+                <label htmlFor="discount" style={{ color: 'var(--dim)', flexShrink: 0 }}>Discount</label>
+                <span style={{ display: 'flex', background: 'var(--surface-soft)', borderRadius: 999, padding: 3, flexShrink: 0 }}>
+                  {['percent', 'rp'].map((mode) => (
+                    <button key={mode} aria-pressed={discountMode === mode}
+                      style={{
+                        border: 0, borderRadius: 999, padding: '5px 12px', fontSize: 13, fontWeight: 800, minHeight: 32,
+                        background: discountMode === mode ? 'var(--accent)' : 'transparent',
+                        color: discountMode === mode ? 'var(--on-accent)' : 'var(--dim)',
+                      }}
+                      onClick={() => { setDiscountMode(mode); setDiscount(0); }}>{mode === 'percent' ? '%' : 'Rp'}</button>
+                  ))}
+                </span>
+                <input id="discount" className="input tabular" type="number" min="0" value={discount}
+                  max={discountMode === 'percent' ? 100 : undefined}
+                  style={{ textAlign: 'right', borderRadius: 14, padding: '10px 14px' }}
+                  onChange={(e) => setDiscount(e.target.value)} />
+              </div>
+              <div className="receipt-row" style={{ padding: '6px 0' }}>
+                <span style={{ color: 'var(--dim)' }}>Tax ({props.settings.taxPercent}%)</span>
+                <strong>{rp(tax)}</strong>
+              </div>
+              <div className="receipt-row" style={{ borderTop: '1px solid var(--border)', marginTop: 6, paddingTop: 12, alignItems: 'baseline' }}>
+                <span style={{ fontWeight: 800, fontSize: 18 }}>Total</span>
+                <span style={{ fontWeight: 800, fontSize: 24, letterSpacing: '-.02em' }}>{rp(total)}</span>
+              </div>
             </div>
             <div>
-              <span className="field">Payment method — pick more than one to combine</span>
-              <div className="chip-row" style={{ marginBottom: 10 }}>
-                {Object.keys(methodLabel).map((m) => (
-                  <button key={m} className={`chip ${methods.includes(m) ? 'active' : ''}`}
-                    aria-pressed={methods.includes(m)} onClick={() => toggleMethod(m)}>{methodLabel[m]}</button>
-                ))}
+              <span style={{ display: 'block', fontSize: 14, fontWeight: 600, color: 'var(--dim)', marginBottom: 10 }}>
+                Payment method — pick more than one to combine
+              </span>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, marginBottom: 14 }}>
+                {checkoutMethods.map(({ key: m, icon: Icon }) => {
+                  const selected = methods.includes(m);
+                  return (
+                    <button key={m} aria-pressed={selected} onClick={() => toggleMethod(m)}
+                      style={{
+                        display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6,
+                        border: 0, borderRadius: 18, padding: '14px 4px', minHeight: 76,
+                        background: selected ? 'var(--accent)' : 'var(--surface-soft)',
+                        color: selected ? 'var(--on-accent)' : 'var(--dim)',
+                        fontSize: 13, fontWeight: 800,
+                      }}>
+                      <Icon size={24} strokeWidth={selected ? 2.2 : 1.8} />
+                      {methodLabel[m]}
+                    </button>
+                  );
+                })}
               </div>
               <div style={{ display: 'grid', gap: 10 }}>
                 {methods.map((m) => (
                   <div key={m}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                      <label className="field" htmlFor={`pay-${m}`}>{methodLabel[m]}</label>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <label htmlFor={`pay-${m}`} style={{ width: 58, flexShrink: 0, fontWeight: 700, fontSize: 15 }}>{methodLabel[m]}</label>
+                      <span style={{ position: 'relative', flex: 1, minWidth: 0 }}>
+                        <span style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: 'var(--dim)', fontSize: 14 }}>Rp</span>
+                        <input id={`pay-${m}`} className="input tabular" type="number" min="0" placeholder="0"
+                          style={{ borderRadius: 14, padding: '11px 14px 11px 42px', fontSize: 15 }}
+                          value={pays[m]} onChange={(e) => setPays({ ...pays, [m]: e.target.value })} />
+                      </span>
                       {methods.length > 1 && (
-                        <button className="chip" style={{ padding: '2px 12px' }} onClick={() => fillRemaining(m)}>Fill remaining</button>
+                        <button onClick={() => fillRemaining(m)}
+                          style={{ border: 0, borderRadius: 999, background: 'var(--surface-soft)', padding: '10px 14px', fontSize: 13, fontWeight: 700, flexShrink: 0 }}>
+                          Fill remaining
+                        </button>
                       )}
                     </div>
-                    <input id={`pay-${m}`} className="input tabular" type="number" min="0" placeholder="0"
-                      value={pays[m]} onChange={(e) => setPays({ ...pays, [m]: e.target.value })} />
                     {m === 'cash' && (
-                      <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
-                        <button className="chip" onClick={() => fillRemaining('cash')}>Exact</button>
+                      <div style={{ display: 'flex', gap: 8, marginTop: 10, marginLeft: 68, flexWrap: 'wrap' }}>
+                        <button onClick={() => fillRemaining('cash')}
+                          style={{ border: 0, borderRadius: 999, background: 'var(--surface-soft)', padding: '9px 16px', fontSize: 13, fontWeight: 700 }}>Exact</button>
                         {[10000, 20000, 50000, 100000].filter((d) => d > total - nonCashPaid).slice(0, 3).map((d) => (
-                          <button key={d} className="chip" onClick={() => setPays({ ...pays, cash: d })}>{rp(d)}</button>
+                          <button key={d} onClick={() => setPays({ ...pays, cash: d })}
+                            style={{ border: 0, borderRadius: 999, background: 'var(--surface-soft)', padding: '9px 16px', fontSize: 13, fontWeight: 700 }}>{rp(d)}</button>
                         ))}
                       </div>
                     )}
@@ -431,11 +472,15 @@ function Checkout({ props, toast }) {
               </div>
             </div>
             <div className="receipt">
-              <div className="receipt-row"><span>Paid</span><span>{rp(paid)}</span></div>
-              <div className="receipt-row" style={{ fontWeight: 800, color: paid < total ? 'var(--red)' : 'var(--accent-deep)' }}>
-                <span>Change</span><span>{rp(change)}</span></div>
+              <div className="receipt-row" style={{ padding: '4px 0' }}>
+                <span style={{ color: 'var(--dim)' }}>Paid</span><strong>{rp(paid)}</strong>
+              </div>
+              <div className="receipt-row" style={{ padding: '4px 0', fontWeight: 800, color: paid < total ? 'var(--red)' : 'var(--accent-deep)' }}>
+                <span>Change</span><span>{rp(change)}</span>
+              </div>
             </div>
-            <button className="btn-primary" style={{ width: '100%', padding: '12px 16px' }} disabled={busy || !cart.length} onClick={submit}>
+            <button className="btn-primary" style={{ width: '100%', padding: '16px', fontSize: 16, fontWeight: 800 }} disabled={busy || !cart.length} onClick={submit}>
+              <Calculator size={20} />
               {busy ? 'Saving...' : 'Charge ' + rp(total)}
             </button>
           </div>
