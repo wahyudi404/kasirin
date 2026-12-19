@@ -593,7 +593,7 @@ function Products({ props, toast }) {
               <option value="">All categories</option>
               {props.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
-            <select className="input" style={{ flex: 1, minWidth: 120 }} value={f.status} aria-label="Status filter"
+            <select className="input" value={f.status} aria-label="Status filter"
               onChange={(e) => { const n = { ...f, status: e.target.value }; setF(n); apply(n); }}>
               <option value="">All status</option><option value="active">Active</option><option value="inactive">Inactive</option>
             </select>
@@ -640,8 +640,8 @@ function Products({ props, toast }) {
                   <td className="tabular"><strong>{rp(p.sellPrice)}</strong></td>
                   <td className="tabular" style={{ color: p.stock <= p.minStock ? 'var(--red)' : undefined, fontWeight: p.stock <= p.minStock ? 800 : 400 }}>
                     {p.stock} <span style={{ color: 'var(--dim)', fontWeight: 400 }}>/ min {p.minStock}</span></td>
-                  <td><span className={`status-pill ${p.active ? 'status-completed' : 'status-cancelled'}`}>{p.active ? 'Active' : 'Inactive'}</span></td>
-                  <td><div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
+                  <td data-label="Status"><span className={`status-pill ${p.active ? 'status-completed' : 'status-cancelled'}`}>{p.active ? 'Active' : 'Inactive'}</span></td>
+                  <td className="tx-actions"><div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
                     <button className="btn-ghost" style={{ padding: '4px 12px', fontSize: 13 }} onClick={() => adjust(p)}>Stock</button>
                     <button className="icon-circle" style={{ width: 36, height: 36 }} aria-label={`Edit ${p.name}`} onClick={() => setEditing(p)}><Pencil size={15} /></button>
                     <button className="icon-circle" style={{ width: 36, height: 36, color: 'var(--red)' }} aria-label={`Delete ${p.name}`}
@@ -684,25 +684,25 @@ function Transactions({ props, toast }) {
               onChange={(e) => setF({ ...f, search: e.target.value })}
               onKeyDown={(e) => e.key === 'Enter' && apply(f)} />
           </div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <div className="tx-filter-selects">
             {isAdmin && (
-              <select className="input" style={{ flex: 1, minWidth: 120 }} value={f.cashier} aria-label="Cashier filter"
+              <select className="input" value={f.cashier} aria-label="Cashier filter"
                 onChange={(e) => { const n = { ...f, cashier: e.target.value }; setF(n); apply(n); }}>
                 <option value="">All cashiers</option>
                 {props.cashiers.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
             )}
-            <select className="input" style={{ flex: 1, minWidth: 120 }} value={f.method} aria-label="Payment method filter"
+            <select className="input" value={f.method} aria-label="Payment method filter"
               onChange={(e) => { const n = { ...f, method: e.target.value }; setF(n); apply(n); }}>
               <option value="">All methods</option>
               {Object.entries(methodLabel).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
-            <select className="input" style={{ flex: 1, minWidth: 120 }} value={f.status} aria-label="Status filter"
+            <select className="input" value={f.status} aria-label="Status filter"
               onChange={(e) => { const n = { ...f, status: e.target.value }; setF(n); apply(n); }}>
               <option value="">All status</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option>
             </select>
           </div>
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <div className="tx-filter-dates">
             <input className="input" type="date" value={f.from} aria-label="From date"
               onChange={(e) => setF({ ...f, from: e.target.value })} />
             <span style={{ color: 'var(--dim)' }}>to</span>
@@ -715,20 +715,20 @@ function Transactions({ props, toast }) {
       <div className="card">
         {props.transactions.length === 0 && <p className="empty">No transactions match.</p>}
         <div className="table-wrap">
-          <table className="data">
+          <table className="data tx-table">
             <thead><tr><th>Code</th><th>Date</th><th>Cashier</th><th>Items</th><th>Payment</th><th>Total</th><th>Status</th><th></th></tr></thead>
             <tbody>
               {props.transactions.map((t) => (
                 <tr key={t.id}>
-                  <td className="tabular"><strong>{t.code}</strong></td>
-                  <td className="tabular">{fmtDate(t.createdAt)} {fmtTime(t.createdAt)}</td>
-                  <td>{t.cashier}</td>
-                  <td>{t.items.map((i) => `${i.name} ×${i.qty}`).join(', ')}</td>
-                  <td>{t.payments.map((p) => methodLabel[p.method]).join(' + ')}</td>
-                  <td className="tabular"><strong>{rp(t.total)}</strong></td>
-                  <td><span className={`status-pill ${t.status === 'completed' ? 'status-completed' : 'status-cancelled'}`}>
+                  <td className="tabular" data-label="Code"><strong>{t.code}</strong></td>
+                  <td className="tabular" data-label="Date">{fmtDate(t.createdAt)} {fmtTime(t.createdAt)}</td>
+                  <td data-label="Cashier">{t.cashier}</td>
+                  <td data-label="Items">{t.items.map((i) => `${i.name} ×${i.qty}`).join(', ')}</td>
+                  <td data-label="Payment">{t.payments.map((p) => methodLabel[p.method]).join(' + ')}</td>
+                  <td className="tabular" data-label="Total"><strong>{rp(t.total)}</strong></td>
+                  <td data-label="Status"><span className={`status-pill ${t.status === 'completed' ? 'status-completed' : 'status-cancelled'}`}>
                     {t.status === 'completed' ? 'Completed' : 'Cancelled'}</span></td>
-                  <td><div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
+                  <td className="tx-actions"><div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
                     <button className="btn-ghost" style={{ padding: '4px 12px', fontSize: 13 }} onClick={() => setDetail(t)}>Detail</button>
                     {t.status === 'completed' && (
                       <button className="btn-danger" style={{ padding: '4px 12px', fontSize: 13 }}
