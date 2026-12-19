@@ -26,9 +26,9 @@ and prices are in Rupiah.
   with a 7-day chart, best-selling products, recent transactions,
   payment methods, and low stock warnings.
 - **Accounts & security** — username and password sign-in. The
-  admin creates and deletes cashier accounts, each account changes
-  its own password in Settings, and cashiers only ever see their
-  own transactions. Permissions are enforced on the server.
+  admin creates and deletes cashier accounts, and cashiers only
+  ever see their own transactions. Permissions are enforced on
+  the server.
 - **Dark mode** — light and dark themes, remembered on your device,
   with a responsive layout and mobile bottom navigation.
 - **Clean install** — a fresh install starts empty, with only the
