@@ -237,6 +237,8 @@ function Checkout({ props, toast }) {
   const [barcode, setBarcode] = useState('');
   const [cart, setCart] = useState([]);
   const [discount, setDiscount] = useState(0);
+  const [discountMode, setDiscountMode] = useState('rp');
+  const [methods, setMethods] = useState(['qris']);
   const [pays, setPays] = useState({ cash: '', qris: '', debit: '', transfer: '' });
   const [receipt, setReceipt] = useState(props.flash?.receipt || null);
   const [busy, setBusy] = useState(false);
@@ -263,23 +265,46 @@ function Checkout({ props, toast }) {
     add(p); setBarcode('');
   };
   const subtotal = cart.reduce((s, i) => s + i.sellPrice * i.qty, 0);
-  const disc = Math.min(Number(discount) || 0, subtotal);
+  const disc = discountMode === 'percent'
+    ? Math.round(subtotal * Math.min(100, Math.max(0, Number(discount) || 0)) / 100)
+    : Math.min(Math.max(0, Number(discount) || 0), subtotal);
   const tax = Math.round((subtotal - disc) * props.settings.taxPercent / 100);
   const total = subtotal - disc + tax;
-  const paid = Object.values(pays).reduce((s, v) => s + (Number(v) || 0), 0);
-  const change = paid - total;
+  // One non-cash method selected: it always covers the total, like Ruang.
+  useEffect(() => {
+    if (methods.length === 1 && methods[0] !== 'cash') {
+      setPays((prev) => prev[methods[0]] === total ? prev : { cash: '', qris: '', debit: '', transfer: '', [methods[0]]: total });
+    }
+  }, [methods, total]);
+  const toggleMethod = (m) => {
+    if (methods.includes(m)) {
+      if (methods.length === 1) return;
+      setMethods(methods.filter((x) => x !== m));
+      setPays({ ...pays, [m]: '' });
+    } else {
+      setMethods([...methods, m]);
+    }
+  };
+  const paid = methods.reduce((s, m) => s + (Number(pays[m]) || 0), 0);
+  const nonCashPaid = methods.filter((m) => m !== 'cash').reduce((s, m) => s + (Number(pays[m]) || 0), 0);
+  const change = Math.max(0, (Number(pays.cash) || 0) - Math.max(0, total - nonCashPaid));
+  const fillRemaining = (m) => {
+    const others = methods.filter((x) => x !== m).reduce((s, x) => s + (Number(pays[x]) || 0), 0);
+    setPays({ ...pays, [m]: Math.max(0, total - others) });
+  };
   const submit = () => {
     if (!cart.length) { toast('Cart is empty.'); return; }
+    if (nonCashPaid > total) { toast('Non-cash payment cannot exceed the total.'); return; }
     if (paid < total) { toast('Payment is less than the total.'); return; }
     setBusy(true);
     router.post('/transactions', {
       items: cart.map((i) => ({ product_id: i.id, qty: i.qty })),
       discount: disc,
-      payments: Object.entries(pays).filter(([, v]) => Number(v) > 0)
-        .map(([method, amount]) => ({ method, amount: Number(amount) })),
+      payments: methods.filter((m) => Number(pays[m]) > 0)
+        .map((method) => ({ method, amount: Number(pays[method]) })),
     }, {
       preserveScroll: true,
-      onSuccess: () => { setCart([]); setDiscount(0); setPays({ cash: '', qris: '', debit: '', transfer: '' }); },
+      onSuccess: () => { setCart([]); setDiscount(0); setMethods(['qris']); setPays({ cash: '', qris: '', debit: '', transfer: '' }); },
       onError: (err) => toast(Object.values(err)[0] || 'Could not save the transaction.'),
       onFinish: () => setBusy(false),
     });
@@ -294,19 +319,20 @@ function Checkout({ props, toast }) {
         <div className="stack">
           <div className="card">
             <div style={{ display: 'grid', gap: 10 }}>
-              <div style={{ position: 'relative' }}>
-                <Search size={16} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--dim)' }} />
-                <input className="input" style={{ borderRadius: 999, background: 'var(--surface-soft)', paddingLeft: 36 }}
-                  placeholder="Search products..." value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search products" />
-              </div>
-              <form onSubmit={scan} style={{ display: 'flex', gap: 8 }}>
-                <div style={{ position: 'relative', flex: 1 }}>
-                  <ScanBarcode size={16} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--dim)' }} />
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                <div style={{ position: 'relative' }}>
+                  <Search size={16} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--dim)' }} />
                   <input className="input" style={{ borderRadius: 999, background: 'var(--surface-soft)', paddingLeft: 36 }}
-                    placeholder="Barcode, then Enter" value={barcode} onChange={(e) => setBarcode(e.target.value)} aria-label="Barcode" />
+                    placeholder="Search products..." value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search products" />
                 </div>
-                <button className="btn-ghost" type="submit">Add</button>
-              </form>
+                <form onSubmit={scan}>
+                  <div style={{ position: 'relative' }}>
+                    <ScanBarcode size={16} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--dim)' }} />
+                    <input className="input" style={{ borderRadius: 999, background: 'var(--surface-soft)', paddingLeft: 36 }}
+                      placeholder="Barcode, then Enter" value={barcode} onChange={(e) => setBarcode(e.target.value)} aria-label="Barcode" />
+                  </div>
+                </form>
+              </div>
               <div className="chip-row">
                 <button className={`chip ${cat === '' ? 'active' : ''}`} onClick={() => setCat('')}>All</button>
                 {props.categories.map((c) => (
@@ -320,7 +346,10 @@ function Checkout({ props, toast }) {
           <div className="product-grid">
             {visible.map((p) => (
               <button key={p.id} className="product-card" onClick={() => add(p)}>
-                <span style={{ display: 'block', fontSize: 11, fontWeight: 700, color: 'var(--dim)' }}>{p.categoryName || 'No category'}</span>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: 'var(--dim)' }}>
+                  <span style={{ display: 'inline-flex', padding: 5, borderRadius: 8, background: 'var(--accent-soft, var(--surface-soft))', color: 'var(--accent-deep)' }}><Package size={13} /></span>
+                  {p.categoryName || 'No category'}
+                </span>
                 <span style={{ display: 'block', fontWeight: 800, margin: '4px 0', lineHeight: 1.3 }}>{p.name}</span>
                 <span className="tabular" style={{ display: 'block', fontWeight: 800, color: 'var(--accent-deep)' }}>{rp(p.sellPrice)}</span>
                 <span className="tabular" style={{ display: 'block', fontSize: 12, marginTop: 4, color: p.stock <= p.minStock ? 'var(--red)' : 'var(--dim)', fontWeight: p.stock <= p.minStock ? 800 : 500 }}>
@@ -351,8 +380,17 @@ function Checkout({ props, toast }) {
           ))}
           <div style={{ display: 'grid', gap: 10, marginTop: 16 }}>
             <div>
-              <label className="field" htmlFor="discount">Discount (Rp)</label>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <label className="field" htmlFor="discount">Discount</label>
+                <span style={{ display: 'flex', gap: 6 }}>
+                  <button className={`chip ${discountMode === 'percent' ? 'active' : ''}`} style={{ padding: '2px 12px' }}
+                    onClick={() => { setDiscountMode('percent'); setDiscount(0); }}>%</button>
+                  <button className={`chip ${discountMode === 'rp' ? 'active' : ''}`} style={{ padding: '2px 12px' }}
+                    onClick={() => { setDiscountMode('rp'); setDiscount(0); }}>Rp</button>
+                </span>
+              </div>
               <input id="discount" className="input tabular" type="number" min="0" value={discount}
+                max={discountMode === 'percent' ? 100 : undefined}
                 onChange={(e) => setDiscount(e.target.value)} />
             </div>
             <div className="receipt">
@@ -362,25 +400,40 @@ function Checkout({ props, toast }) {
               <div className="receipt-row" style={{ fontWeight: 800, fontSize: 18 }}><span>Total</span><span>{rp(total)}</span></div>
             </div>
             <div>
-              <span className="field">Payment (split payment is allowed)</span>
-              <div className="form-grid two">
+              <span className="field">Payment method — pick more than one to combine</span>
+              <div className="chip-row" style={{ marginBottom: 10 }}>
                 {Object.keys(methodLabel).map((m) => (
-                  <div key={m}>
-                    <label className="field" htmlFor={`pay-${m}`}>{methodLabel[m]}</label>
-                    <input id={`pay-${m}`} className="input tabular" type="number" min="0" placeholder="0"
-                      value={pays[m]} onChange={(e) => setPays({ ...pays, [m]: e.target.value })} />
-                  </div>
+                  <button key={m} className={`chip ${methods.includes(m) ? 'active' : ''}`}
+                    aria-pressed={methods.includes(m)} onClick={() => toggleMethod(m)}>{methodLabel[m]}</button>
                 ))}
               </div>
-              <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
-                <button className="chip" onClick={() => setPays({ cash: total, qris: '', debit: '', transfer: '' })}>Exact cash</button>
-                <button className="chip" onClick={() => setPays({ cash: '', qris: total, debit: '', transfer: '' })}>Exact QRIS</button>
+              <div style={{ display: 'grid', gap: 10 }}>
+                {methods.map((m) => (
+                  <div key={m}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <label className="field" htmlFor={`pay-${m}`}>{methodLabel[m]}</label>
+                      {methods.length > 1 && (
+                        <button className="chip" style={{ padding: '2px 12px' }} onClick={() => fillRemaining(m)}>Fill remaining</button>
+                      )}
+                    </div>
+                    <input id={`pay-${m}`} className="input tabular" type="number" min="0" placeholder="0"
+                      value={pays[m]} onChange={(e) => setPays({ ...pays, [m]: e.target.value })} />
+                    {m === 'cash' && (
+                      <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+                        <button className="chip" onClick={() => fillRemaining('cash')}>Exact</button>
+                        {[10000, 20000, 50000, 100000].filter((d) => d > total - nonCashPaid).slice(0, 3).map((d) => (
+                          <button key={d} className="chip" onClick={() => setPays({ ...pays, cash: d })}>{rp(d)}</button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
               </div>
             </div>
             <div className="receipt">
               <div className="receipt-row"><span>Paid</span><span>{rp(paid)}</span></div>
-              <div className="receipt-row" style={{ fontWeight: 800, color: change < 0 ? 'var(--red)' : 'var(--accent-deep)' }}>
-                <span>Change</span><span>{rp(Math.max(0, change))}</span></div>
+              <div className="receipt-row" style={{ fontWeight: 800, color: paid < total ? 'var(--red)' : 'var(--accent-deep)' }}>
+                <span>Change</span><span>{rp(change)}</span></div>
             </div>
             <button className="btn-primary" style={{ width: '100%', padding: '12px 16px' }} disabled={busy || !cart.length} onClick={submit}>
               {busy ? 'Saving...' : 'Charge ' + rp(total)}
