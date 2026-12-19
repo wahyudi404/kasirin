@@ -31,9 +31,6 @@ and prices are in Rupiah.
   the server.
 - **Dark mode** — light and dark themes, remembered on your device,
   with a responsive layout and mobile bottom navigation.
-- **Clean install** — a fresh install starts empty, with only the
-  admin account and store settings. Add your own categories and
-  products to get started.
 
 ## Screenshots
 
