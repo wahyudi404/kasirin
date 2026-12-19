@@ -80,7 +80,7 @@ You need PHP 8.2+ with the usual Laravel extensions, Composer, and
 Node.js.
 
 ```bash
-git clone https://github.com/wxyz47/kasirin.git
+git clone https://github.com/wahyudi404/kasirin.git
 cd kasirin
 composer install
 npm install
