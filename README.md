@@ -1,46 +1,63 @@
 # Kasirin
 
-Checkout, stock, and store reports in one place.
+Point of sale for small shops and cafes: fast checkout with split
+payments, product and stock management, transaction history, and
+sales reports computed from real data. The interface is in English
+and prices are in Rupiah.
 
-Kasirin is a point of sale web app for a small shop or cafe. It handles checkout with split payment, product and stock management, transaction history, and sales reports. The interface is in English and prices are in Rupiah.
-
-| Dashboard | Checkout |
-| --- | --- |
-| ![Kasirin dashboard](docs/screenshots/dashboard.png) | ![Checkout](docs/screenshots/checkout.png) |
-
-| Products | Transactions |
-| --- | --- |
-| ![Products](docs/screenshots/products.png) | ![Transactions](docs/screenshots/transactions.png) |
-
-| Reports | Settings |
-| --- | --- |
-| ![Reports](docs/screenshots/reports.png) | ![Settings](docs/screenshots/settings.png) |
-
-| Login | Dark mode |
-| --- | --- |
-| ![Login](docs/screenshots/login.png) | ![Dashboard in dark mode](docs/screenshots/dashboard-dark.png) |
+![Kasirin dashboard](docs/screenshots/dashboard.png)
 
 ## Features
 
-- Dashboard with revenue, cost, profit, transaction count, a 7 day chart, best-selling products, recent transactions, payment methods, and low stock warnings
-- Checkout with product search, category filter, barcode entry, cart, discount, tax, and split payment across Cash, QRIS, Debit, and Transfer, with change calculation and a printable receipt
-- Products and categories with cost price, selling price, stock, minimum stock, active status, stock adjustment, and pagination (20 per page)
-- Transaction history with date, cashier, payment method, status, and search filters, pagination (20 per page), CSV export of the full filtered result, and cancel/refund that returns stock
-- Reports for the admin: revenue, cost, profit, chart, best-selling products, payment method breakdown, CSV export, and print
-- Username and password login. The admin creates and deletes cashier accounts; each account changes its own password in Settings. Cashiers only see their own transactions, and permissions are enforced on the server
-- Dark mode, responsive layout with a mobile bottom navigation
-- Clean install with no sample data: add your own categories and products to get started
+- **Checkout** — search or scan a barcode, build the cart, add a
+  discount and tax, and take split payments across Cash, QRIS,
+  Debit, and Transfer, with change calculated and a printable
+  receipt.
+- **Products & stock** — categories, cost and selling prices,
+  stock and minimum-stock levels, active status, and stock
+  adjustments, paginated 20 per page.
+- **Transactions** — history with date, cashier, payment method,
+  status, and search filters, CSV export of the full filtered
+  result, and cancel/refund that returns the stock.
+- **Reports** — revenue, cost, and profit for a chosen period,
+  with a sales chart, best-selling products, and a payment method
+  breakdown, exportable to CSV or print. Admin only.
+- **Dashboard** — revenue, cost, profit, and transaction count
+  with a 7-day chart, best-selling products, recent transactions,
+  payment methods, and low stock warnings.
+- **Accounts & security** — username and password sign-in. The
+  admin creates and deletes cashier accounts, each account changes
+  its own password in Settings, and cashiers only ever see their
+  own transactions. Permissions are enforced on the server.
+- **Dark mode** — light and dark themes, remembered on your device,
+  with a responsive layout and mobile bottom navigation.
+- **Clean install** — a fresh install starts empty, with only the
+  admin account and store settings. Add your own categories and
+  products to get started.
 
-## Built with
+## Screenshots
 
-- Laravel 13 (PHP 8.3)
-- React 19 with Inertia
-- Tailwind CSS 4 and Vite
-- SQLite by default
+| Dashboard | Checkout |
+| --- | --- |
+| ![Kasirin dashboard](docs/screenshots/dashboard.png) | ![Kasirin checkout with cart and split payment](docs/screenshots/checkout.png) |
+| **Products** | **Transactions** |
+| ![Kasirin product list](docs/screenshots/products.png) | ![Kasirin transaction history](docs/screenshots/transactions.png) |
+| **Reports** | **Settings** |
+| ![Kasirin sales reports](docs/screenshots/reports.png) | ![Kasirin store and account settings](docs/screenshots/settings.png) |
+| **Sign in** | **Dark mode** |
+| ![Kasirin sign-in screen](docs/screenshots/login.png) | ![Kasirin dashboard in dark mode](docs/screenshots/dashboard-dark.png) |
 
-## Getting started
+## Tech stack
 
-Requirements: PHP 8.2 or newer with the usual Laravel extensions, Composer, and Node.js.
+- **Laravel 13** (PHP 8.3) for the backend, auth, and permissions
+- **React 19** with **Inertia** for the interface, in one repo
+- **Tailwind CSS 4** for styling, **Vite** for the frontend build
+- **SQLite** by default for the database
+
+## Run locally
+
+You need PHP 8.2+ with the usual Laravel extensions, Composer, and
+Node.js.
 
 ```bash
 git clone https://github.com/wxyz47/kasirin.git
@@ -55,16 +72,13 @@ npm run build
 php artisan serve
 ```
 
-Then open http://127.0.0.1:8000 and sign in:
+Open <http://127.0.0.1:8000> and sign in with username `admin`
+and password `admin`. Change the admin password in Settings after
+the first sign in, and create cashier accounts there under Manage
+Accounts.
 
-- Username: `admin`
-- Password: `admin`
-
-Change the admin password in Settings after the first sign in. Create cashier accounts in Settings, under Manage Accounts.
-
-For local development with hot reload, run `npm run dev` in a second terminal instead of `npm run build`.
-
-## Resetting the admin password
+For local development with hot reload, run `npm run dev` in a
+second terminal instead of `npm run build`.
 
 If the admin password is lost, reset it from the server:
 
@@ -72,22 +86,66 @@ If the admin password is lost, reset it from the server:
 php artisan kasirin:reset-admin-password
 ```
 
-You will be asked for the new password. You can also pass it directly: `php artisan kasirin:reset-admin-password your-new-password`.
+## Production
 
-## Starting from empty
+Build the frontend and run migrations against your database:
 
-A fresh install starts with empty data: only the admin account and store settings are created. Add your categories and products first, then start selling from Checkout.
+```bash
+npm run build
+php artisan migrate --seed
+```
 
-## Tests
+Set `APP_ENV=production` and `APP_DEBUG=false` in `.env`, and
+point your web server at the `public` directory. SQLite works for
+a single shop; switch `DB_CONNECTION` in `.env` if you prefer
+another database. Serve the app over HTTPS in production so
+session cookies stay secure.
+
+## Environment variables
+
+| Variable        | Required | Description                                  |
+| --------------- | -------- | -------------------------------------------- |
+| `APP_KEY`       | Yes      | Generated by `php artisan key:generate`.     |
+| `APP_URL`       | No       | Public app URL (default localhost:8000).     |
+| `APP_TIMEZONE`  | No       | Timezone for sales dates (default Jakarta).  |
+| `DB_CONNECTION` | No       | Database driver (default `sqlite`).          |
+
+See [`.env.example`](.env.example). Never commit a real `.env` file.
+
+## Commands
+
+| Command                                | What it does                          |
+| -------------------------------------- | ------------------------------------- |
+| `php artisan serve`                    | Start the development server          |
+| `npm run dev`                          | Frontend dev server with hot reload   |
+| `npm run build`                        | Build the frontend for production     |
+| `php artisan migrate --seed`           | Create tables and the admin account   |
+| `php artisan kasirin:reset-admin-password` | Reset the admin password          |
+| `php artisan test`                     | Run the test suite                    |
+
+## Project structure
+
+```text
+kasirin/
+├── app/                # controllers, models, console commands
+├── database/           # migrations and seeders
+├── resources/js/       # React pages (Login, App) via Inertia
+├── routes/             # web routes
+├── tests/              # feature tests
+└── docs/screenshots/   # README screenshots
+```
+
+## Testing
 
 ```bash
 php artisan test
 ```
 
-## Production
-
-Build the frontend with `npm run build`, set `APP_ENV=production` and `APP_DEBUG=false` in `.env`, point your web server at the `public` directory, and run `php artisan migrate --seed` once. SQLite works for a single shop; switch `DB_CONNECTION` in `.env` if you prefer another database.
+The feature tests cover sign-in, account management and its
+limits, checkout with split payment and stock deduction,
+cancellation returning stock, cashier data isolation, pagination,
+CSV export, and admin-only reports and settings.
 
 ## License
 
-MIT
+[MIT](LICENSE) © Wahyudi
