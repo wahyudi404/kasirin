@@ -2,8 +2,7 @@
 
 Point of sale for small shops and cafes: fast checkout with split
 payments, product and stock management, transaction history, and
-sales reports computed from real data. The interface is in English
-and prices are in Rupiah.
+sales reports computed from real data.
 
 ![Kasirin dashboard](docs/screenshots/dashboard.png)
 
