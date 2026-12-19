@@ -92,10 +92,14 @@ npm run build
 php artisan serve
 ```
 
-Open <http://127.0.0.1:8000> and sign in with username `admin`
-and password `admin`. Change the admin password in Settings after
-the first sign in, and create cashier accounts there under Manage
-Accounts.
+Open <http://127.0.0.1:8000> and sign in with the seeded admin
+account:
+
+- Username: `admin`
+- Password: `admin`
+
+Change the admin password in Settings after the first sign in, and
+create cashier accounts there under Manage Accounts.
 
 For local development with hot reload, run `npm run dev` in a
 second terminal instead of `npm run build`.
